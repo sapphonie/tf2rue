@@ -68,3 +68,15 @@ jobs:
         asset_path: ./build/tf2rue.zip
         asset_name: tf2rue.zip
         asset_content_type: application/zip
+
+    - name: Commit smx to main
+      run: |
+        cp plugins/tf2rue.smx "$RUNNER_TEMP/tf2rue.smx"
+        git fetch --depth=1 origin main
+        git checkout -f -B main FETCH_HEAD
+        cp "$RUNNER_TEMP/tf2rue.smx" plugins/tf2rue.smx
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add plugins/tf2rue.smx
+        git diff --cached --quiet || git commit -m "bump smx (${GITHUB_REF_NAME}) [ci skip]"
+        git push origin main
