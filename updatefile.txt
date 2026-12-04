@@ -4,13 +4,11 @@
     {
         "Version"
         {
-            "Latest"    "0.0.13"
+            "Latest"    "0.0.14"
         }
 
-        "Notes"     "-handle tftrue_whitelist_id -1 properly (unset whitelist) instead of trying to download a nonexistent whitelist"
-        "Notes"     "-by @sapphonie in https://github.com/sapphonie/tf2rue/pull/17"
-        "Notes"     "-ty to Jeliciousz"
-        "Notes"     "-sappho"
+        "Notes"     "- Bump -> 0.14 for gamedata changes"
+        "Notes"     "- sappho"
     }
 
     "Files"
