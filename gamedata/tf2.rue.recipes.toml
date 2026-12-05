@@ -1,0 +1,57 @@
+# Recipes of mm-gamedata-recipes (https://github.com/ETF2L/mm-gamedata-recipes)
+# for the "linux" offsets of the "MemPatches" in tf2.rue.txt: the position of
+# each patched instruction in its function, found in the disassembly of
+# server_srv.so. .github/workflows/gamedata.yml uses them. A patch with two
+# recipes finds its instruction from two sides; they must agree.
+
+[["CEconItemSystem::ReloadWhitelist::nopnop"]]
+# The first branch after the KeyValues for the whitelist is made ...
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = 'call _ZN9KeyValuesC1EPKc[^\n]*\n(?:.*\n){0,8}?test \w+, \w+\n(jz) '
+
+[["CEconItemSystem::ReloadWhitelist::nopnop"]]
+# ... which skips the whitelist file's LoadFromFile.
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = '(jz) [^\n]*\n(?:.*\n){0,30}?call _ZN9KeyValues12LoadFromFileEP15IBaseFileSystemPKcS3_b$'
+
+[["CEconItemSystem::ReloadWhitelist::nopMsg"]]
+# " -> Removing %s" / " -> Allowing %s": the second Msg ...
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = '^(call) Msg$'
+nth = 2
+
+[["CEconItemSystem::ReloadWhitelist::nopMsg"]]
+# ... the last call of the loop over the whitelist's entries, before it
+# moves on to the next one.
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = '^(call) Msg\n(?:.*\n){0,3}?test \w+, \w+\njnz '
+
+["CEconItemSystem::ReloadWhitelist::nopWarning"]
+# The only Warning. Its block is only jumped to, and the code around it
+# changes between builds: there is no second reading.
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = '^(call) Warning$'
+
+[["CTFPlayer::GetLoadoutItem::nopnop"]]
+# The branch on IsInTournamentMode's result ...
+library = "server"
+function = "_ZN9CTFPlayer14GetLoadoutItemEiib"
+value = "position"
+pattern = 'call _ZN24CTeamplayRoundBasedRules18IsInTournamentModeEv\n(?:.*\n){0,3}?test al, al\n(jz) '
+
+[["CTFPlayer::GetLoadoutItem::nopnop"]]
+# ... the first jz after the item's GetStaticData.
+library = "server"
+function = "_ZN9CTFPlayer14GetLoadoutItemEiib"
+value = "position"
+pattern = 'call _ZNK13CEconItemView13GetStaticDataEv\n(?:.*\n){0,12}?(jz) '
