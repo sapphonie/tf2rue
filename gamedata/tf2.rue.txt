@@ -18,6 +18,7 @@
                 "linux"     "@_ZN15CEconItemSystem15ReloadWhitelistEv"
                 // sub_10398640
                 "windows"   "\x55\x8B\xEC\x83\xEC\x0C\x53\x56\x57\x8B\xD9\xC6\x45\xFF\x01"
+                "windows64"   "\x48\x89\x5C\x24\x10\x48\x89\x6C\x24\x18\x48\x89\x74\x24\x20\x41\x54\x41\x56\x41\x57\x48\x83\xEC\x30"
             }
             // "Available item definitions for whitelisting:"
             /*
@@ -41,6 +42,7 @@
                 "linux"     "@_Z10ItemSystemv"
                 // sub_10398320
                 "windows"   "\xA1\x2A\x2A\x2A\x2A\x85\xC0\x75\x2A\x56"
+                "windows64"   "\x48\x83\xEC\x28\x48\x8B\x05\x2A\x2A\x2A\x2A\x48\x85\xC0\x75\x69"
             }
             // "#Item_BlacklistedInMatch"
             "CTFPlayer::GetLoadoutItem"
@@ -49,6 +51,7 @@
                 "linux"     "@_ZN9CTFPlayer14GetLoadoutItemEiib"
                 // sub_104D3220
                 "windows"   "\x55\x8B\xEC\x83\xEC\x10\x53\x56\x8B\xF1\x8B\x0D\x2A\x2A\x2A\x2A"
+                "windows64"   "\x48\x89\x5C\x24\x08\x48\x89\x6C\x24\x10\x48\x89\x74\x24\x18\x44\x88\x4C\x24\x20\x57\x41\x54"
             }
         }
         // some verify blocks are commented out because i don't think there's stable unchanging bytes to verify against
@@ -86,6 +89,13 @@
                     // nop nop
                     "patch"     "\x90\x90"
                 }
+                "windows64"
+                {
+                    "offset"    "60h"
+                    // jz (near)
+                    "verify"    "\x0F\x84"
+                    "patch"     "\x90\x90\x90\x90\x90\x90"
+                }
             }
             // Ignore spam Msgs when applying whitelist
             // " -> Removing %s"
@@ -113,6 +123,13 @@
                     // nop nop
                     "patch"     "\x90\x90\x90\x90\x90\x90"
                 }
+                "windows64"
+                {
+                    "offset"    "1FCh"
+                    // call Msg
+                    "verify"    "\xFF\x15"
+                    "patch"     "\x90\x90\x90\x90\x90\x90"
+                }
             }
             // Ignore spam Warnings when applying whitelist
             // " -> Could not find an item definition named %s"
@@ -134,6 +151,13 @@
                     "verify"    "\xFF\x15\x2A\x2A\x2A\x2A"
                     // call Warning
                     // "verify"     "\xFF\x15\xBC\x62\x72\x10"
+                    "patch"     "\x90\x90\x90\x90\x90\x90"
+                }
+                "windows64"
+                {
+                    "offset"    "20Eh"
+                    // call Warning
+                    "verify"    "\xFF\x15"
                     "patch"     "\x90\x90\x90\x90\x90\x90"
                 }
             }
@@ -192,6 +216,13 @@
                     // jz
                     "verify"    "\x74\x38"
                     // nop nop
+                    "patch"     "\x90\x90"
+                }
+                "windows64"
+                {
+                    "offset"    "19Ah"
+                    // jz (short)
+                    "verify"    "\x74"
                     "patch"     "\x90\x90"
                 }
             }
