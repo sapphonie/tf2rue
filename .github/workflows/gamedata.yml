@@ -2,7 +2,7 @@ name: Gamedata
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "30 */6 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -30,6 +30,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: etf2l/mm-gamedata-recipes@v1
+      - uses: etf2l/mm-gamedata-recipes@bab378368090f972eefba854b0275d94e3593a8c # v1.2.0
         with:
           mode: check
