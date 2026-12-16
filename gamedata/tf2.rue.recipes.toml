@@ -1,0 +1,100 @@
+# Recipes of mm-gamedata-recipes (https://github.com/ETF2L/mm-gamedata-recipes)
+# for the offsets of the "MemPatches" and the Windows "Signatures" in
+# tf2.rue.txt: the position of each patched instruction in its function,
+# found in the disassembly of server_srv.so for "linux" and of server.dll
+# for "windows" and "windows64", with the Linux binary of the same build as
+# the guide. .github/workflows/gamedata.yml uses them. A patch with two
+# recipes finds its instruction from two sides; they must agree.
+
+[["CEconItemSystem::ReloadWhitelist::nopnop"]]
+# The first branch after the KeyValues for the whitelist is made ...
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = 'call _ZN9KeyValuesC1EPKc[^\n]*\n(?:.*\n){0,8}?test \w+, \w+\n(jz) '
+
+[["CEconItemSystem::ReloadWhitelist::nopnop"]]
+# ... which skips the whitelist file's LoadFromFile.
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = '(jz) [^\n]*\n(?:.*\n){0,30}?call _ZN9KeyValues12LoadFromFileEP15IBaseFileSystemPKcS3_b$'
+
+[["CEconItemSystem::ReloadWhitelist::nopMsg"]]
+# " -> Removing %s" / " -> Allowing %s": the second Msg ...
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = '^(call) Msg$'
+nth = 2
+
+[["CEconItemSystem::ReloadWhitelist::nopMsg"]]
+# ... the last call of the loop over the whitelist's entries, before it
+# moves on to the next one.
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = '^(call) Msg\n(?:.*\n){0,3}?test \w+, \w+\njnz '
+
+[["CEconItemSystem::ReloadWhitelist::nopWarning"]]
+# The only Warning. Its block is only jumped to, and the code around it
+# changes between builds: there is no second reading.
+library = "server"
+function = "_ZN15CEconItemSystem15ReloadWhitelistEv"
+value = "position"
+pattern = '^(call) Warning$'
+
+[["CTFPlayer::GetLoadoutItem::nopnop"]]
+# The branch on IsInTournamentMode's result ...
+library = "server"
+function = "_ZN9CTFPlayer14GetLoadoutItemEiib"
+value = "position"
+pattern = 'call _ZN24CTeamplayRoundBasedRules18IsInTournamentModeEv\n(?:.*\n){0,3}?test al, al\n(jz) '
+
+[["CTFPlayer::GetLoadoutItem::nopnop"]]
+# ... the first jz after the item's GetStaticData.
+library = "server"
+function = "_ZN9CTFPlayer14GetLoadoutItemEiib"
+value = "position"
+pattern = 'call _ZNK13CEconItemView13GetStaticDataEv\n(?:.*\n){0,12}?(jz) '
+
+# Windows. Every recipe below computes a "windows" or "windows64" value with the
+# Linux binary of the same build as the guide: a signature (a table without a
+# pattern), an index or an offset, or the place of a patch. A function is
+# named by its Linux symbol, by a text only it uses or by a call in another
+# function ("via"); patterns match the Windows listing.
+
+[["CEconItemSystem::ReloadWhitelist::nopnop"]]
+library = "server"
+windows = { function = "_ZN15CEconItemSystem15ReloadWhitelistEv", value = "position", pattern = 'push "item_whitelist"\n(?:.*\n){0,8}?cmp dword ptr \[\w+\+0x30\], 0x0\n(jz) ' }
+windows64 = { function = "_ZN15CEconItemSystem15ReloadWhitelistEv", value = "position", pattern = 'lea rdx, \["item_whitelist"\]\n(?:.*\n){0,12}?cmp (?:dword ptr )?\[\w+\+0x58\], \w+\n(jz) ' }
+
+[["CEconItemSystem::ReloadWhitelist::nopMsg"]]
+library = "server"
+windows = { function = "_ZN15CEconItemSystem15ReloadWhitelistEv", value = "position", pattern = 'push " -> %s \x27%s\x27\\n"\n(call) \[Msg\]$', nth = 1 }
+windows64 = { function = "_ZN15CEconItemSystem15ReloadWhitelistEv", value = "position", pattern = 'lea rcx, \[" -> %s \x27%s\x27\\n"\]\n(call) \[Msg\]$', nth = 1 }
+
+[["CEconItemSystem::ReloadWhitelist::nopWarning"]]
+library = "server"
+windows = { function = "_ZN15CEconItemSystem15ReloadWhitelistEv", value = "position", pattern = '^(call) \[Warning\]$' }
+windows64 = { function = "_ZN15CEconItemSystem15ReloadWhitelistEv", value = "position", pattern = '^(call) \[Warning\]$' }
+
+[["CTFPlayer::GetLoadoutItem::nopnop"]]
+library = "server"
+windows = { function = "_ZN9CTFPlayer14GetLoadoutItemEiib", value = "position", pattern = 'call _ZN24CTeamplayRoundBasedRules18IsInTournamentModeEv\n(?:.*\n){0,3}?test al, al\n(jz) ' }
+windows64 = { function = "_ZN9CTFPlayer14GetLoadoutItemEiib", value = "position", pattern = 'call _ZN24CTeamplayRoundBasedRules18IsInTournamentModeEv\n(?:.*\n){0,3}?test al, al\n(jz) ' }
+
+["ItemSystem"]
+library = "server"
+windows = { via_text = "Available item definitions for whitelisting:\n", via_pattern = 'push "Available item definitions for whitelisting:\\n"\ncall \[Msg\]\n(?:.*\n){0,2}?(call) ' }
+windows64 = { via_text = "Available item definitions for whitelisting:\n", via_pattern = 'lea rcx, \["Available item definitions for whitelisting:\\n"\]\ncall \[Msg\]\n(?:.*\n){0,2}?(call) ' }
+
+["CEconItemSystem::ReloadWhitelist"]
+library = "server"
+windows = {}
+windows64 = {}
+
+["CTFPlayer::GetLoadoutItem"]
+library = "server"
+windows = {}
+windows64 = {}
